@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { NConfigProvider, NLayout, NLayoutHeader, NLayoutContent, NSpace, NButton, NIcon } from 'naive-ui'
-import { HomeOutline, ShuffleOutline, AddOutline } from '@vicons/ionicons5'
+import { NConfigProvider, NLayout, NLayoutContent, NSpace, NButton, NIcon } from 'naive-ui'
+import { HomeOutline, ListOutline, AddOutline } from '@vicons/ionicons5'
 
 const route = useRoute()
 const currentRoute = computed(() => route.name as string)
@@ -13,45 +13,7 @@ const theme = null
 
 <template>
   <n-config-provider :theme="theme">
-    <n-layout>
-      <n-layout-header class="header">
-        <div class="header-content">
-          <h1 class="app-title">家庭菜單</h1>
-          <n-space>
-            <n-button 
-              :type="currentRoute === 'home' ? 'primary' : 'default'"
-              @click="$router.push('/')"
-              size="large"
-            >
-              <template #icon>
-                <n-icon><HomeOutline /></n-icon>
-              </template>
-              首頁
-            </n-button>
-            <n-button 
-              :type="currentRoute === 'random' ? 'primary' : 'default'"
-              @click="$router.push('/random')"
-              size="large"
-            >
-              <template #icon>
-                <n-icon><ShuffleOutline /></n-icon>
-              </template>
-              隨機選菜
-            </n-button>
-            <n-button 
-              :type="currentRoute === 'add' ? 'primary' : 'default'"
-              @click="$router.push('/add')"
-              size="large"
-            >
-              <template #icon>
-                <n-icon><AddOutline /></n-icon>
-              </template>
-              新增菜單
-            </n-button>
-          </n-space>
-        </div>
-      </n-layout-header>
-      
+    <n-layout class="app-layout">
       <n-layout-content class="content">
         <div class="content-wrapper">
           <router-view v-slot="{ Component }">
@@ -61,32 +23,56 @@ const theme = null
           </router-view>
         </div>
       </n-layout-content>
+      
+      <!-- 底部導航 -->
+      <div class="bottom-nav">
+        <div class="nav-content">
+          <h1 class="app-title">大阪橋私廚</h1>
+          <n-space class="nav-buttons">
+            <n-button 
+              :type="currentRoute === 'recipes' ? 'primary' : 'default'"
+              @click="$router.push('/recipes')"
+              size="large"
+              class="nav-button"
+            >
+              <template #icon>
+                <n-icon><ListOutline /></n-icon>
+              </template>
+              食譜總覽
+            </n-button>
+            <n-button 
+              :type="currentRoute === 'home' ? 'primary' : 'default'"
+              @click="$router.push('/')"
+              size="large"
+              class="nav-button main-nav-button"
+            >
+              <template #icon>
+                <n-icon><HomeOutline /></n-icon>
+              </template>
+              首頁
+            </n-button>
+            <n-button 
+              :type="currentRoute === 'add' ? 'primary' : 'default'"
+              @click="$router.push('/add')"
+              size="large"
+              class="nav-button"
+            >
+              <template #icon>
+                <n-icon><AddOutline /></n-icon>
+              </template>
+              新增食譜
+            </n-button>
+          </n-space>
+        </div>
+      </div>
     </n-layout>
   </n-config-provider>
 </template>
 
 <style scoped>
-.header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.app-title {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: white;
+.app-layout {
+  min-height: 100vh;
+  background: #f5f5f5;
 }
 
 .content {
@@ -98,6 +84,51 @@ const theme = null
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
+}
+
+/* 底部導航 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: linear-gradient(135deg, #FFE4E1 0%, #FFB6C1 100%);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+}
+
+.nav-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+.nav-button {
+  border-radius: 16px !important;
+  transition: all 0.3s ease;
+}
+
+.main-nav-button {
+  font-size: 1.1rem;
+  padding: 12px 20px;
+  border-radius: 20px !important;
 }
 
 /* 過渡動畫 */
@@ -113,18 +144,32 @@ const theme = null
 
 /* 響應式設計 */
 @media (max-width: 768px) {
-  .header-content {
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
-  }
-  
   .content-wrapper {
     padding: 1rem;
   }
   
+  .nav-content {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+  }
+  
   .app-title {
     font-size: 1.25rem;
+  }
+  
+  .nav-buttons {
+    gap: 0.5rem;
+  }
+  
+  .nav-button {
+    font-size: 0.9rem;
+    padding: 8px 12px;
+  }
+  
+  .main-nav-button {
+    font-size: 1rem;
+    padding: 10px 16px;
   }
 }
 </style>

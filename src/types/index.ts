@@ -25,4 +25,11 @@ export interface AddRecipeForm {
 export interface RandomResult {
   recipe: Recipe
   animation: boolean
+}
+
+// 表單實例類型
+export interface FormInst {
+  validate: (callback?: (errors?: any[]) => void) => Promise<void>
+  restoreValidation: () => void
+  scrollTo: (path?: string) => void
 } 

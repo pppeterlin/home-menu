@@ -5,8 +5,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import naive from 'naive-ui'
 
 import App from './App.vue'
-import HomeView from './views/HomeView.vue'
 import RandomPickerView from './views/RandomPickerView.vue'
+import RecipesView from './views/RecipesView.vue'
 import AddRecipeView from './views/AddRecipeView.vue'
 
 const router = createRouter({
@@ -15,12 +15,12 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: HomeView
+      component: RandomPickerView
     },
     {
-      path: '/random',
-      name: 'random',
-      component: RandomPickerView
+      path: '/recipes',
+      name: 'recipes',
+      component: RecipesView
     },
     {
       path: '/add',

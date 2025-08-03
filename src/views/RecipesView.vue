@@ -50,7 +50,7 @@ const formatDate = (date?: Date) => {
 </script>
 
 <template>
-  <div class="home">
+  <div class="recipes">
     <n-card title="我的菜單" class="menu-card">
       <template #header-extra>
         <n-space>
@@ -172,9 +172,10 @@ const formatDate = (date?: Date) => {
 </template>
 
 <style scoped>
-.home {
+.recipes {
   max-width: 800px;
   margin: 0 auto;
+  padding-bottom: 80px; /* 為底部導航留出空間 */
 }
 
 .menu-card {
@@ -224,8 +225,8 @@ const formatDate = (date?: Date) => {
 
 /* 響應式設計 */
 @media (max-width: 768px) {
-  .home {
-    padding: 0 1rem;
+  .recipes {
+    padding: 0 1rem 80px 1rem;
   }
   
   .recipe-item {
@@ -234,4 +235,4 @@ const formatDate = (date?: Date) => {
     gap: 1rem;
   }
 }
-</style>
+</style> 

@@ -1,6 +1,11 @@
 <template>
   <div class="random-picker">
-    <n-card title="隨機選菜" class="picker-card">
+    <div class="hero-section">
+      <h1 class="hero-title">今天想吃什麼？</h1>
+      <p class="hero-subtitle">讓隨機選菜為您決定今天的料理</p>
+    </div>
+    
+    <n-card class="picker-card">
       <template #header-extra>
         <n-tag type="info" size="small">
           共 {{ recipeCount }} 道菜可選
@@ -9,13 +14,12 @@
       
       <div class="picker-content">
         <div v-if="!selectedRecipe" class="empty-state">
-          <n-empty description="點擊下方按鈕開始隨機選菜">
-            <template #icon>
-              <n-icon size="64" color="#ccc">
-                <ShuffleOutline />
-              </n-icon>
-            </template>
-          </n-empty>
+          <div class="prompt-container">
+            <n-icon size="80" color="#FFB6C1" class="prompt-icon">
+              <ShuffleOutline />
+            </n-icon>
+            <h2 class="prompt-text">點擊下方按鈕開始隨機選菜</h2>
+          </div>
         </div>
         
         <div v-else class="result-container">
@@ -83,6 +87,7 @@
               @click="pickRandom"
               :loading="isPicking"
               :disabled="recipeCount === 0"
+              class="main-button"
             >
               <template #icon>
                 <n-icon><ShuffleOutline /></n-icon>
@@ -152,7 +157,7 @@ const pickRandom = async () => {
   isAnimating.value = true
   
   // 模擬選擇動畫
-  await new Promise(resolve => setTimeout(resolve, 1000))
+  await new Promise(resolve => setTimeout(resolve, 1500))
   
   const randomRecipe = getRandomRecipe()
   if (randomRecipe) {
@@ -182,6 +187,28 @@ const handleConfirm = () => {
 .random-picker {
   max-width: 800px;
   margin: 0 auto;
+  padding-bottom: 80px; /* 為底部導航留出空間 */
+}
+
+.hero-section {
+  text-align: center;
+  padding: 3rem 0 2rem 0;
+  background: linear-gradient(135deg, #FFE4E1 0%, #FFB6C1 100%);
+  border-radius: 20px;
+  margin-bottom: 2rem;
+}
+
+.hero-title {
+  font-size: 2.5rem;
+  color: #333;
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: #666;
+  margin: 0;
 }
 
 .picker-card {
@@ -200,13 +227,30 @@ const handleConfirm = () => {
   padding: 2rem;
 }
 
+.prompt-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.prompt-icon {
+  animation: float 3s ease-in-out infinite;
+}
+
+.prompt-text {
+  font-size: 1.2rem;
+  color: #666;
+  margin: 0;
+}
+
 .result-container {
   width: 100%;
 }
 
 .recipe-result {
   background: white;
-  border-radius: 12px;
+  border-radius: 20px;
   padding: 2rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
@@ -253,6 +297,12 @@ const handleConfirm = () => {
   padding: 1rem 0;
 }
 
+.main-button {
+  border-radius: 20px !important;
+  font-size: 1.1rem;
+  padding: 12px 24px;
+}
+
 /* 動畫效果 */
 .bounce-enter-active {
   animation: bounce-in 0.6s;
@@ -279,10 +329,23 @@ const handleConfirm = () => {
   }
 }
 
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
 /* 響應式設計 */
 @media (max-width: 768px) {
   .random-picker {
-    padding: 0 1rem;
+    padding: 0 1rem 80px 1rem;
+  }
+  
+  .hero-title {
+    font-size: 2rem;
   }
   
   .recipe-header {

@@ -248,6 +248,7 @@ const goToHome = () => {
 .add-recipe {
   max-width: 800px;
   margin: 0 auto;
+  padding-bottom: 80px; /* 為底部導航留出空間 */
 }
 
 .form-card {
@@ -306,7 +307,7 @@ const goToHome = () => {
 /* 響應式設計 */
 @media (max-width: 768px) {
   .add-recipe {
-    padding: 0 1rem;
+    padding: 0 1rem 80px 1rem;
   }
   
   .preview-header {
