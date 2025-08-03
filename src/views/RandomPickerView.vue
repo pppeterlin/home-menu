@@ -31,7 +31,8 @@
             >
               <div class="recipe-header">
                 <n-avatar 
-                  :src="`https://api.dicebear.com/7.x/initials/svg?seed=${selectedRecipe.name}`"
+                  :src="`/recipes/${selectedRecipe.name}.png`"
+                  :fallback-src="`https://api.dicebear.com/7.x/initials/svg?seed=${selectedRecipe.name}`"
                   size="large"
                   class="recipe-avatar"
                 />
@@ -197,6 +198,8 @@ const handleConfirm = () => {
   // 這裡可以添加選擇確認的邏輯，比如記錄到歷史記錄
   selectedRecipe.value = null
 }
+
+
 </script>
 
 <style scoped>

@@ -47,6 +47,8 @@ const formatDate = (date?: Date) => {
     minute: '2-digit'
   }).format(date)
 }
+
+
 </script>
 
 <template>
@@ -91,7 +93,8 @@ const formatDate = (date?: Date) => {
         >
           <template #prefix>
             <n-avatar 
-              :src="`https://api.dicebear.com/7.x/initials/svg?seed=${recipe.name}`"
+              :src="`/recipes/${recipe.name}.png`"
+              :fallback-src="`https://api.dicebear.com/7.x/initials/svg?seed=${recipe.name}`"
               size="medium"
             />
           </template>

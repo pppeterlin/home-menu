@@ -77,7 +77,8 @@
       <div class="preview-content">
         <div class="preview-header">
           <n-avatar 
-            :src="`https://api.dicebear.com/7.x/initials/svg?seed=${formData.name}`"
+            :src="`/recipes/${formData.name}.png`"
+            :fallback-src="`https://api.dicebear.com/7.x/initials/svg?seed=${formData.name}`"
             size="medium"
           />
           <div class="preview-info">
@@ -242,6 +243,8 @@ const goToHome = () => {
   showSuccessModal.value = false
   router.push('/')
 }
+
+
 </script>
 
 <style scoped>
