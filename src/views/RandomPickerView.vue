@@ -130,8 +130,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch, onMounted, onActivated } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { 
   NCard, NList, NListItem, NTag, NButton, NIcon, NSpace, 
   NEmpty, NAvatar, NDivider, NModal 
@@ -143,9 +143,25 @@ import { useMenu } from '@/composables/useMenu'
 import type { Recipe } from '@/types'
 
 const router = useRouter()
+const route = useRoute()
 const { recipes, getRandomRecipe, recipeCount } = useMenu()
 
 const selectedRecipe = ref<Recipe | null>(null)
+
+// 組件掛載時重置狀態
+onMounted(() => {
+  selectedRecipe.value = null
+})
+
+// 提供重置方法給父組件調用
+const resetRandomPicker = () => {
+  selectedRecipe.value = null
+}
+
+// 將重置方法暴露給父組件
+defineExpose({
+  resetRandomPicker
+})
 const isPicking = ref(false)
 const isAnimating = ref(false)
 const showConfirmModal = ref(false)

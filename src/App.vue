@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { NConfigProvider, NLayout, NLayoutContent, NSpace, NButton, NIcon } from 'naive-ui'
 import { HomeOutline, ListOutline, AddOutline } from '@vicons/ionicons5'
@@ -9,6 +9,19 @@ const currentRoute = computed(() => route.name as string)
 
 // 使用亮色主題
 const theme = null
+
+// 引用隨機選菜組件
+const randomPickerRef = ref()
+
+// 首頁按鈕點擊處理
+const handleHomeClick = () => {
+  // 如果當前在首頁，重置隨機選菜狀態
+  if (currentRoute.value === 'home' && randomPickerRef.value) {
+    randomPickerRef.value.resetRandomPicker()
+  }
+  // 導航到首頁
+  $router.push('/')
+}
 </script>
 
 <template>
@@ -18,7 +31,10 @@ const theme = null
         <div class="content-wrapper">
           <router-view v-slot="{ Component }">
             <transition name="fade" mode="out-in">
-              <component :is="Component" />
+              <component 
+                :is="Component" 
+                ref="randomPickerRef"
+              />
             </transition>
           </router-view>
         </div>
@@ -42,7 +58,7 @@ const theme = null
             </n-button>
             <n-button 
               :type="currentRoute === 'home' ? 'primary' : 'default'"
-              @click="$router.push('/')"
+              @click="handleHomeClick"
               size="large"
               class="nav-button main-nav-button"
             >
