@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { 
   NCard, NList, NListItem, NThing, NTag, NButton, NIcon, NSpace, 
-  NEmpty, NAvatar, NModal, NDivider 
+  NEmpty, NAvatar, NModal, NDivider, NCheckbox 
 } from 'naive-ui'
 import { 
   RefreshOutline, RestaurantOutline, CheckmarkCircleOutline 
@@ -17,6 +17,8 @@ const { recipes, recipeCount, deleteRecipe: deleteRecipeAction } = useMenu()
 const refreshing = ref(false)
 const showRecipeModal = ref(false)
 const selectedRecipe = ref<Recipe | null>(null)
+const isEditMode = ref(false)
+const selectedRecipeIds = ref<string[]>([])
 
 const refreshData = () => {
   refreshing.value = true
@@ -25,9 +27,47 @@ const refreshData = () => {
   }, 1000)
 }
 
-const viewRecipe = (recipe: Recipe) => {
-  selectedRecipe.value = recipe
-  showRecipeModal.value = true
+const toggleEditMode = () => {
+  isEditMode.value = !isEditMode.value
+  if (!isEditMode.value) {
+    selectedRecipeIds.value = []
+  }
+}
+
+const handleRecipeClick = (recipe: Recipe) => {
+  if (isEditMode.value) {
+    // 編輯模式：切換選中狀態
+    const index = selectedRecipeIds.value.indexOf(recipe.id)
+    if (index > -1) {
+      selectedRecipeIds.value.splice(index, 1)
+    } else {
+      selectedRecipeIds.value.push(recipe.id)
+    }
+  } else {
+    // 正常模式：開啟詳情 modal
+    selectedRecipe.value = recipe
+    showRecipeModal.value = true
+  }
+}
+
+const toggleRecipeSelection = (recipeId: string) => {
+  const index = selectedRecipeIds.value.indexOf(recipeId)
+  if (index > -1) {
+    selectedRecipeIds.value.splice(index, 1)
+  } else {
+    selectedRecipeIds.value.push(recipeId)
+  }
+}
+
+const batchDelete = () => {
+  if (selectedRecipeIds.value.length === 0) return
+  
+  selectedRecipeIds.value.forEach(id => {
+    deleteRecipeAction(id)
+  })
+  
+  selectedRecipeIds.value = []
+  isEditMode.value = false
 }
 
 const deleteRecipe = async (id: string) => {
@@ -48,7 +88,9 @@ const formatDate = (date?: Date) => {
   }).format(date)
 }
 
-
+// 計算屬性
+const hasSelectedRecipes = computed(() => selectedRecipeIds.value.length > 0)
+const selectedCount = computed(() => selectedRecipeIds.value.length)
 </script>
 
 <template>
@@ -59,16 +101,47 @@ const formatDate = (date?: Date) => {
           <n-tag type="info" size="small">
             共 {{ recipeCount }} 道菜
           </n-tag>
-          <n-button 
-            size="small" 
-            @click="refreshData"
-            :loading="refreshing"
-          >
-            <template #icon>
-              <n-icon><RefreshOutline /></n-icon>
-            </template>
-            刷新
-          </n-button>
+          
+          <!-- 編輯模式下的操作按鈕 -->
+          <template v-if="isEditMode">
+            <n-tag v-if="hasSelectedRecipes" type="warning" size="small">
+              已選擇 {{ selectedCount }} 道菜
+            </n-tag>
+            <n-button 
+              v-if="hasSelectedRecipes"
+              size="small" 
+              type="error"
+              @click="batchDelete"
+            >
+              批量刪除
+            </n-button>
+            <n-button 
+              size="small" 
+              @click="toggleEditMode"
+            >
+              取消編輯
+            </n-button>
+          </template>
+          
+          <!-- 正常模式下的按鈕 -->
+          <template v-else>
+            <n-button 
+              size="small" 
+              @click="toggleEditMode"
+            >
+              編輯
+            </n-button>
+            <n-button 
+              size="small" 
+              @click="refreshData"
+              :loading="refreshing"
+            >
+              <template #icon>
+                <n-icon><RefreshOutline /></n-icon>
+              </template>
+              刷新
+            </n-button>
+          </template>
         </n-space>
       </template>
       
@@ -90,13 +163,22 @@ const formatDate = (date?: Date) => {
           v-for="recipe in recipes" 
           :key="recipe.id"
           class="recipe-item"
+          :class="{ 'edit-mode': isEditMode, 'selected': selectedRecipeIds.includes(recipe.id) }"
+          @click="handleRecipeClick(recipe)"
         >
           <template #prefix>
-            <n-avatar 
-              :src="`/recipes/${recipe.name}.png`"
-              :fallback-src="`https://api.dicebear.com/7.x/initials/svg?seed=${recipe.name}`"
-              size="medium"
-            />
+            <div class="recipe-prefix">
+              <n-checkbox 
+                v-if="isEditMode"
+                :checked="selectedRecipeIds.includes(recipe.id)"
+                @click.stop="toggleRecipeSelection(recipe.id)"
+              />
+              <n-avatar 
+                :src="`/recipes/${recipe.name}.png`"
+                :fallback-src="`https://api.dicebear.com/7.x/initials/svg?seed=${recipe.name}`"
+                size="medium"
+              />
+            </div>
           </template>
           
           <n-thing :title="recipe.name" :description="`${recipe.ingredients.length} 種食材`">
@@ -113,25 +195,6 @@ const formatDate = (date?: Date) => {
               </n-space>
             </template>
           </n-thing>
-          
-          <template #suffix>
-            <n-space>
-              <n-button 
-                size="small" 
-                @click="viewRecipe(recipe)"
-                type="primary"
-              >
-                查看
-              </n-button>
-              <n-button 
-                size="small" 
-                @click="deleteRecipe(recipe.id)"
-                type="error"
-              >
-                刪除
-              </n-button>
-            </n-space>
-          </template>
         </n-list-item>
       </n-list>
     </n-card>
@@ -188,12 +251,33 @@ const formatDate = (date?: Date) => {
 
 .recipe-item {
   transition: all 0.3s ease;
+  cursor: pointer;
 }
 
 .recipe-item:hover {
   background-color: #f8f9fa;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.recipe-item.edit-mode {
+  cursor: default;
+}
+
+.recipe-item.edit-mode:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.recipe-item.selected {
+  background-color: #e6f7ff;
+  border-left: 3px solid #1890ff;
+}
+
+.recipe-prefix {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .ingredients-preview {
