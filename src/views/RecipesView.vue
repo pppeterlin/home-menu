@@ -159,43 +159,42 @@ const selectedCount = computed(() => selectedRecipeIds.value.length)
       </div>
       
       <n-list v-else>
-        <n-list-item 
-          v-for="recipe in recipes" 
-          :key="recipe.id"
-          class="recipe-item"
-          :class="{ 'edit-mode': isEditMode, 'selected': selectedRecipeIds.includes(recipe.id) }"
-          @click="handleRecipeClick(recipe)"
-        >
-          <template #prefix>
-            <div class="recipe-prefix">
+        <div class="recipes-grid">
+          <div 
+            v-for="recipe in recipes" 
+            :key="recipe.id"
+            class="recipe-card"
+            :class="{ 'edit-mode': isEditMode, 'selected': selectedRecipeIds.includes(recipe.id) }"
+            @click="handleRecipeClick(recipe)"
+          >
+            <div class="recipe-image-container">
               <n-checkbox 
                 v-if="isEditMode"
                 :checked="selectedRecipeIds.includes(recipe.id)"
                 @click.stop="toggleRecipeSelection(recipe.id)"
+                class="recipe-checkbox"
               />
               <n-avatar 
                 :src="`/recipes/${recipe.name}.png`"
                 :fallback-src="`https://api.dicebear.com/7.x/initials/svg?seed=${recipe.name}`"
-                size="medium"
+                size="120"
+                class="recipe-avatar"
               />
             </div>
-          </template>
-          
-          <n-thing :title="recipe.name" :description="`${recipe.ingredients.length} 種食材`">
-            <template #description>
-              <n-space vertical size="small">
-                <div>
-                  <n-tag size="small" type="success">{{ recipe.ingredients.length }} 種食材</n-tag>
-                  <n-tag size="small" type="warning">{{ recipe.method.length }} 個步驟</n-tag>
-                </div>
-                <div class="ingredients-preview">
-                  <span class="label">食材：</span>
-                  <span class="ingredients">{{ recipe.ingredients.slice(0, 3).join('、') }}{{ recipe.ingredients.length > 3 ? '...' : '' }}</span>
-                </div>
+            
+            <div class="recipe-content">
+              <h3 class="recipe-name">{{ recipe.name }}</h3>
+              <n-space size="small" class="recipe-tags">
+                <n-tag size="small" type="success">{{ recipe.ingredients.length }} 種食材</n-tag>
+                <n-tag size="small" type="warning">{{ recipe.method.length }} 個步驟</n-tag>
               </n-space>
-            </template>
-          </n-thing>
-        </n-list-item>
+              <div class="ingredients-preview">
+                <span class="label">食材：</span>
+                <span class="ingredients">{{ recipe.ingredients.slice(0, 3).join('、') }}{{ recipe.ingredients.length > 3 ? '...' : '' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </n-list>
     </n-card>
     
@@ -280,9 +279,90 @@ const selectedCount = computed(() => selectedRecipeIds.value.length)
   gap: 8px;
 }
 
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.recipe-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+  position: relative;
+}
+
+.recipe-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.recipe-card.edit-mode {
+  cursor: default;
+}
+
+.recipe-card.edit-mode:hover {
+  transform: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.recipe-card.selected {
+  border-color: #1890ff;
+  background-color: #f0f8ff;
+}
+
+.recipe-image-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.recipe-checkbox {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  z-index: 10;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.recipe-avatar {
+  border: 3px solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.recipe-card:hover .recipe-avatar {
+  border-color: #1890ff;
+  transform: scale(1.05);
+}
+
+.recipe-content {
+  text-align: center;
+}
+
+.recipe-name {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.recipe-tags {
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
 .ingredients-preview {
   font-size: 0.9rem;
   color: #666;
+  line-height: 1.4;
 }
 
 .ingredients-preview .label {
@@ -317,10 +397,22 @@ const selectedCount = computed(() => selectedRecipeIds.value.length)
     padding: 0 1rem 80px 1rem;
   }
   
-  .recipe-item {
-    flex-direction: column;
-    align-items: flex-start;
+  .recipes-grid {
+    grid-template-columns: 1fr;
     gap: 1rem;
+  }
+  
+  .recipe-card {
+    padding: 1rem;
+  }
+  
+  .recipe-avatar {
+    width: 100px !important;
+    height: 100px !important;
+  }
+  
+  .recipe-name {
+    font-size: 1.1rem;
   }
 }
 </style> 
