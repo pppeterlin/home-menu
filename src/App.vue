@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { NConfigProvider, NLayout, NLayoutContent, NSpace, NButton, NIcon } from 'naive-ui'
 import { HomeOutline, ListOutline, AddOutline } from '@vicons/ionicons5'
 
 const route = useRoute()
+const router = useRouter()
 const currentRoute = computed(() => route.name as string)
 
 // 使用亮色主題
@@ -20,13 +21,18 @@ const handleHomeClick = () => {
     randomPickerRef.value.resetRandomPicker()
   }
   // 導航到首頁
-  $router.push('/')
+  router.push('/')
 }
 </script>
 
 <template>
   <n-config-provider :theme="theme">
     <n-layout class="app-layout">
+      <!-- 頂部固定標題 -->
+      <div class="top-header">
+        <h1 class="app-title">大阪橋私廚</h1>
+      </div>
+      
       <n-layout-content class="content">
         <div class="content-wrapper">
           <router-view v-slot="{ Component }">
@@ -43,7 +49,6 @@ const handleHomeClick = () => {
       <!-- 底部導航 -->
       <div class="bottom-nav">
         <div class="nav-content">
-          <h1 class="app-title">大阪橋私廚</h1>
           <n-space class="nav-buttons">
             <n-button 
               :type="currentRoute === 'recipes' ? 'primary' : 'default'"
@@ -91,9 +96,32 @@ const handleHomeClick = () => {
   background: #f5f5f5;
 }
 
+/* 頂部固定標題 */
+.top-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(135deg, #FFE4E1 0%, #FFB6C1 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-header .app-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+}
+
 .content {
-  min-height: calc(100vh - 80px);
+  min-height: calc(100vh - 140px); /* 調整為適應頂部和底部 */
   background: #f5f5f5;
+  margin-top: 60px; /* 為頂部標題留出空間 */
 }
 
 .content-wrapper {
@@ -109,7 +137,8 @@ const handleHomeClick = () => {
   left: 0;
   right: 0;
   height: 80px;
-  background: linear-gradient(135deg, #FFE4E1 0%, #FFB6C1 100%);
+  background: rgba(255, 228, 225, 0.9); /* 半透明背景 */
+  backdrop-filter: blur(10px); /* 毛玻璃效果 */
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
   z-index: 1000;
 }
@@ -120,15 +149,8 @@ const handleHomeClick = () => {
   padding: 0 2rem;
   height: 100%;
   display: flex;
-  justify-content: space-between;
+  justify-content: center; /* 改為居中對齊 */
   align-items: center;
-}
-
-.app-title {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #333;
 }
 
 .nav-buttons {
@@ -164,14 +186,21 @@ const handleHomeClick = () => {
     padding: 1rem;
   }
   
-  .nav-content {
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
+  .top-header {
+    height: 50px;
   }
   
-  .app-title {
+  .top-header .app-title {
     font-size: 1.25rem;
+  }
+  
+  .content {
+    margin-top: 50px;
+    min-height: calc(100vh - 130px);
+  }
+  
+  .nav-content {
+    padding: 0.5rem 1rem;
   }
   
   .nav-buttons {

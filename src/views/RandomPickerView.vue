@@ -203,6 +203,7 @@ const handleConfirm = () => {
 .random-picker {
   max-width: 800px;
   margin: 0 auto;
+  padding-top: 1rem; /* 為頂部標題留出空間 */
   padding-bottom: 80px; /* 為底部導航留出空間 */
 }
 
